@@ -25,6 +25,8 @@ export function CriteriaChart({
     case 'bone':
     case 'squat':
       return <BoneChart results={results} />
+    case 'radiation':
+      return <RadiationChart env={env} />
     case 'skin':
       return <SkinChart results={results} />
     case 'immune':
@@ -36,6 +38,8 @@ export function CriteriaChart({
 
 // 01. rPPG 心血管圖表
 function RppgChart({ results }: { results: Results }) {
+  const { lang } = useI18n()
+  const isEn = lang === 'en'
   const bpm = results.rppg?.bpm ?? 94
   const hrv = results.rppg?.hrv ?? 34
 
@@ -47,7 +51,7 @@ function RppgChart({ results }: { results: Results }) {
     { sol: 'Sol 139', bpm: 84, hrv: 39 },
     { sol: 'Sol 140', bpm: 88, hrv: 36 },
     { sol: 'Sol 141', bpm: 91, hrv: 35 },
-    { sol: 'Sol 142 (今日)', bpm, hrv },
+    { sol: isEn ? 'Sol 142 (Today)' : 'Sol 142 (今日)', bpm, hrv },
   ]
 
   // Map BPM (50 to 130) to percentage
@@ -58,26 +62,26 @@ function RppgChart({ results }: { results: Results }) {
   return (
     <div className="chart-card">
       <div className="chart-header">
-        <h4>心血管生理閾值分佈與 7 日趨勢監測</h4>
-        <span className="chart-tag">即時連續遙測</span>
+        <h4>{isEn ? 'Cardiovascular Threshold Distribution & 7-Sol Trend' : '心血管生理閾值分佈與 7 日趨勢監測'}</h4>
+        <span className="chart-tag">{isEn ? 'Live Continuous Telemetry' : '即時連續遙測'}</span>
       </div>
 
       <div className="gauge-bars-wrap">
         {/* BPM Range Bar */}
         <div className="range-bar-item">
           <div className="range-bar-title">
-            <span>靜息心率 (BPM) 閾值量表</span>
+            <span>{isEn ? 'Resting Heart Rate (BPM) Threshold Scale' : '靜息心率 (BPM) 閾值量表'}</span>
             <strong className="chart-val">{bpm} BPM</strong>
           </div>
           <div className="range-bar-track">
             <div className="range-segment nominal" style={{ width: '50%' }}>
-              <span>正常 &lt; 90</span>
+              <span>{isEn ? 'Nominal < 90' : '正常 < 90'}</span>
             </div>
             <div className="range-segment advisory" style={{ width: '12.5%' }}>
-              <span>注意 90-100</span>
+              <span>{isEn ? 'Advisory 90-100' : '注意 90-100'}</span>
             </div>
             <div className="range-segment warning" style={{ width: '37.5%' }}>
-              <span>警戒 &gt; 100</span>
+              <span>{isEn ? 'Alert > 100' : '警戒 > 100'}</span>
             </div>
             <div className="range-pointer" style={{ left: `${bpmPct}%` }}>
               <div className="pointer-pin" />
@@ -89,18 +93,18 @@ function RppgChart({ results }: { results: Results }) {
         {/* HRV Range Bar */}
         <div className="range-bar-item">
           <div className="range-bar-title">
-            <span>心率變異度 HRV (RMSSD) 壓力耐受量表</span>
+            <span>{isEn ? 'Heart Rate Variability HRV (RMSSD) Stress Resilience' : '心率變異度 HRV (RMSSD) 壓力耐受量表'}</span>
             <strong className="chart-val">{hrv} ms</strong>
           </div>
           <div className="range-bar-track">
             <div className="range-segment warning" style={{ width: '33.3%' }}>
-              <span>警戒 &lt; 30 ms</span>
+              <span>{isEn ? 'Alert < 30 ms' : '警戒 < 30 ms'}</span>
             </div>
             <div className="range-segment advisory" style={{ width: '16.7%' }}>
-              <span>注意 30-40</span>
+              <span>{isEn ? 'Advisory 30-40' : '注意 30-40'}</span>
             </div>
             <div className="range-segment nominal" style={{ width: '50%' }}>
-              <span>正常 ≥ 40 ms</span>
+              <span>{isEn ? 'Nominal ≥ 40 ms' : '正常 ≥ 40 ms'}</span>
             </div>
             <div className="range-pointer" style={{ left: `${hrvPct}%` }}>
               <div className="pointer-pin" />
@@ -113,9 +117,9 @@ function RppgChart({ results }: { results: Results }) {
       {/* 7-Day Trend Chart */}
       <div className="trend-area">
         <div className="trend-title">
-          <span>7 日心率與自律神經調節走勢 (Sol 136 - 142)</span>
+          <span>{isEn ? '7-Sol Heart Rate & Autonomic Regulation Trend (Sol 136 - 142)' : '7 日心率與自律神經調節走勢 (Sol 136 - 142)'}</span>
           <div className="trend-legend">
-            <span className="dot-bpm">心率 (BPM)</span>
+            <span className="dot-bpm">{isEn ? 'Heart Rate (BPM)' : '心率 (BPM)'}</span>
             <span className="dot-hrv">HRV (ms)</span>
           </div>
         </div>
@@ -174,6 +178,8 @@ function RppgChart({ results }: { results: Results }) {
 
 // 02. NASA-PVT 認知警覺圖表
 function PvtChart({ results }: { results: Results }) {
+  const { lang } = useI18n()
+  const isEn = lang === 'en'
   const rts = results.pvt?.rts || [310, 342, 288, 540, 355]
   const medianRt = results.pvt?.median || 342
   const lapses = results.pvt?.lapses ?? 1
@@ -181,8 +187,8 @@ function PvtChart({ results }: { results: Results }) {
   return (
     <div className="chart-card">
       <div className="chart-header">
-        <h4>精神運動警覺試驗 (PVT) 5 次毫秒反應時間分佈柱狀圖</h4>
-        <span className="chart-tag">注意力遲鈍監控</span>
+        <h4>{isEn ? 'Psychomotor Vigilance Test (PVT) 5-Trial Reaction Time Distribution' : '精神運動警覺試驗 (PVT) 5 次毫秒反應時間分佈柱狀圖'}</h4>
+        <span className="chart-tag">{isEn ? 'Attentional Lapse Monitor' : '注意力遲鈍監控'}</span>
       </div>
 
       <div className="pvt-trials-chart">
@@ -201,7 +207,7 @@ function PvtChart({ results }: { results: Results }) {
                   <div className="lapse-threshold-line" style={{ bottom: `${(500 / 600) * 100}%` }} />
                   <div className={`trial-bar-fill ${colorClass}`} style={{ height: `${heightPct}%` }} />
                 </div>
-                <span className="trial-num">試驗 0{idx + 1}</span>
+                <span className="trial-num">{isEn ? `Trial 0${idx + 1}` : `試驗 0${idx + 1}`}</span>
               </div>
             )
           })}
@@ -209,19 +215,19 @@ function PvtChart({ results }: { results: Results }) {
 
         <div className="pvt-summary-box">
           <div className="pvt-summary-item">
-            <span>中位反應時間</span>
+            <span>{isEn ? 'Median Reaction Time' : '中位反應時間'}</span>
             <strong className={medianRt > 400 ? 'text-red' : medianRt > 300 ? 'text-amber' : 'text-green'}>
               {medianRt} ms
             </strong>
           </div>
           <div className="pvt-summary-item">
-            <span>注意喪失 (&gt;500ms)</span>
+            <span>{isEn ? 'Attentional Lapses (>500ms)' : '注意喪失 (>500ms)'}</span>
             <strong className={lapses >= 2 ? 'text-red' : lapses >= 1 ? 'text-amber' : 'text-green'}>
-              {lapses} 次 (Lapses)
+              {isEn ? `${lapses} Lapses` : `${lapses} 次 (Lapses)`}
             </strong>
           </div>
           <div className="pvt-summary-item">
-            <span>認知警覺評級</span>
+            <span>{isEn ? 'Vigilance Rating' : '認知警覺評級'}</span>
             <strong
               className={
                 medianRt > 400 || lapses >= 2
@@ -232,10 +238,10 @@ function PvtChart({ results }: { results: Results }) {
               }
             >
               {medianRt > 400 || lapses >= 2
-                ? '警戒 · 顯著遲鈍'
+                ? (isEn ? 'WARNING · Significant Delay' : '警戒 · 顯著遲鈍')
                 : medianRt > 300 || lapses >= 1
-                ? '注意 · 輕度疲勞'
-                : '正常 · 警覺敏銳'}
+                ? (isEn ? 'ADVISORY · Mild Fatigue' : '注意 · 輕度疲勞')
+                : (isEn ? 'NOMINAL · Sharp Vigilance' : '正常 · 警覺敏銳')}
             </strong>
           </div>
         </div>
@@ -246,6 +252,8 @@ function PvtChart({ results }: { results: Results }) {
 
 // 03. Amsler 方格視覺失真圖表
 function AmslerChart({ results }: { results: Results }) {
+  const { lang } = useI18n()
+  const isEn = lang === 'en'
   const a = results.amsler
   const rightMarks = a?.rightMarks ?? 2
   const leftMarks = a?.leftMarks ?? 1
@@ -257,51 +265,52 @@ function AmslerChart({ results }: { results: Results }) {
   return (
     <div className="chart-card">
       <div className="chart-header">
-        <h4>SANS 黃斑中心離心度分區與左右眼不對稱分析</h4>
-        <span className="chart-tag">中心視軸加權篩檢</span>
+        <h4>{isEn ? 'SANS Macular Eccentricity Zones & Binocular Asymmetry' : 'SANS 黃斑中心離心度分區與左右眼不對稱分析'}</h4>
+        <span className="chart-tag">{isEn ? 'Foveal Weighted Screening' : '中心視軸加權篩檢'}</span>
       </div>
 
       <div className="amsler-analysis-grid">
         {/* Retinal Eccentricity Diagram */}
         <div className="amsler-retina-view">
-          <div className="retina-quad-title">20×20 網格離心視角分區（每格 ≈ 1° 視角）</div>
+          <div className="retina-quad-title">{isEn ? '20×20 Grid Eccentricity Zones (~1° visual angle/cell)' : '20×20 網格離心視角分區（每格 ≈ 1° 視角）'}</div>
           <div className="retina-circle">
-            <div className="quadrant q-sup"><span>外圍區 &gt;6° ({peripheral} 格)</span></div>
-            <div className="quadrant q-temp"><span>右眼 OD ({rightMarks} 格)</span></div>
-            <div className="quadrant q-inf"><span>左眼 OS ({leftMarks} 格)</span></div>
+            <div className="quadrant q-sup"><span>{isEn ? `Periphery >6° (${peripheral})` : `外圍區 >6° (${peripheral} 格)`}</span></div>
+            <div className="quadrant q-temp"><span>{isEn ? `Right OD (${rightMarks})` : `右眼 OD (${rightMarks} 格)`}</span></div>
+            <div className="quadrant q-inf"><span>{isEn ? `Left OS (${leftMarks})` : `左眼 OS (${leftMarks} 格)`}</span></div>
             <div className={`quadrant q-macular ${central > 0 ? 'hot' : ''}`}>
               {central > 0 && <span className="hot-pulse" />}
-              <span>中心黃斑 ≤3° ({central} 格) · 旁中心 ({paracentral} 格)</span>
+              <span>{isEn ? `Fovea ≤3° (${central}) · Paracentral (${paracentral})` : `中心黃斑 ≤3° (${central} 格) · 旁中心 (${paracentral} 格)`}</span>
             </div>
           </div>
           <span className="retina-eye-label">
-            右眼 {rightMarks} 格 · 左眼 {leftMarks} 格
-            {minEcc != null ? `（最近距紅點 ${minEcc}°）` : '（雙眼無異常）'}
+            {isEn
+              ? `Right OD ${rightMarks} · Left OS ${leftMarks}${minEcc != null ? ` (Min eccentricity ${minEcc}°)` : ' (Both eyes clear)'}`
+              : `右眼 ${rightMarks} 格 · 左眼 ${leftMarks} 格${minEcc != null ? `（最近距紅點 ${minEcc}°）` : '（雙眼無異常）'}`}
           </span>
         </div>
 
         {/* SANS Spatial Staging Scale */}
         <div className="sans-stages-box">
-          <span className="stage-title">SANS 視網膜離心位置臨床分期標準</span>
+          <span className="stage-title">{isEn ? 'SANS Retinal Eccentricity Clinical Staging' : 'SANS 視網膜離心位置臨床分期標準'}</span>
           <div className={`stage-item ${(a?.marks ?? 3) === 0 ? 'active-advisory' : 'completed'}`}>
             <span className="stage-num">0</span>
             <div>
-              <b>NOMINAL：雙眼 0 格異常</b>
-              <p>右眼與左眼格線皆筆直對稱，中心凹與周邊無扭曲或暗點。</p>
+              <b>{isEn ? 'NOMINAL: 0 Distorted Cells (OU)' : 'NOMINAL：雙眼 0 格異常'}</b>
+              <p>{isEn ? 'Grid lines straight and symmetric in both eyes; zero foveal or peripheral scotoma.' : '右眼與左眼格線皆筆直對稱，中心凹與周邊無扭曲或暗點。'}</p>
             </div>
           </div>
           <div className={`stage-item ${central === 0 && (a?.marks ?? 3) > 0 && paracentral < 3 && (a?.marks ?? 3) < 5 ? 'active-advisory' : 'future'}`}>
             <span className="stage-num">1</span>
             <div>
-              <b>ADVISORY：周邊／旁中心早期變形（距紅點 &gt;3°）</b>
-              <p>外圍顳側（&gt;6°）暗影提示早期視乳頭水腫盲點擴大；旁中心（3°–6°）1–2 格為輕度微摺痕，建議啟動 LBNP 負壓。</p>
+              <b>{isEn ? 'ADVISORY: Peripheral / Paracentral Distortion (>3°)' : 'ADVISORY：周邊／旁中心早期變形（距紅點 >3°）'}</b>
+              <p>{isEn ? 'Peripheral (>6°) scotoma indicates early optic disc edema; paracentral (3°–6°) 1–2 cells indicate mild choroidal folds. Initiate LBNP.' : '外圍顳側（>6°）暗影提示早期視乳頭水腫盲點擴大；旁中心（3°–6°）1–2 格為輕度微摺痕，建議啟動 LBNP 負壓。'}</p>
             </div>
           </div>
           <div className={`stage-item ${central >= 1 || paracentral >= 3 || (a?.marks ?? 3) >= 5 ? 'active-advisory' : 'future'}`}>
             <span className="stage-num">2+</span>
             <div>
-              <b>WARNING：波及中心黃斑凹區（≤3° 任 1 格）或廣泛水腫</b>
-              <p>紅點周圍 3 格內（Fovea 黃斑中心）只要出現 1 格扭曲或暗點即直接損害中心視力軸，需立即通報地面醫官。</p>
+              <b>{isEn ? 'WARNING: Central Foveal Involvement (≤3°) or Diffuse Edema' : 'WARNING：波及中心黃斑凹區（≤3° 任 1 格）或廣泛水腫'}</b>
+              <p>{isEn ? 'Any distortion within 3 cells of fixation (fovea) directly threatens central visual acuity; notify Flight Surgeon immediately.' : '紅點周圍 3 格內（Fovea 黃斑中心）只要出現 1 格扭曲或暗點即直接損害中心視力軸，需立即通報地面醫官。'}</p>
             </div>
           </div>
         </div>
@@ -312,6 +321,8 @@ function AmslerChart({ results }: { results: Results }) {
 
 // 04. 聲學語音壓力圖表
 function VoiceChart({ results }: { results: Results }) {
+  const { lang } = useI18n()
+  const isEn = lang === 'en'
   const stress = results.voice?.stress ?? 58
   const jitter = results.voice?.jitter ?? 2.4
   const pause = results.voice ? Math.round(results.voice.pause * 100) : 38
@@ -319,8 +330,8 @@ function VoiceChart({ results }: { results: Results }) {
   return (
     <div className="chart-card">
       <div className="chart-header">
-        <h4>聲學特徵頻譜雷達與交感神經高張分析</h4>
-        <span className="chart-tag">語音生物標記</span>
+        <h4>{isEn ? 'Acoustic Spectral Analysis & Sympathetic Hyperarousal' : '聲學特徵頻譜雷達與交感神經高張分析'}</h4>
+        <span className="chart-tag">{isEn ? 'Vocal Biomarkers' : '語音生物標記'}</span>
       </div>
 
       <div className="voice-analysis-wrap">
@@ -328,7 +339,7 @@ function VoiceChart({ results }: { results: Results }) {
           {/* Stress Bar */}
           <div className="voice-indicator-row">
             <div className="vi-label">
-              <span>綜合壓力指數 (0-100)</span>
+              <span>{isEn ? 'Composite Stress Index (0-100)' : '綜合壓力指數 (0-100)'}</span>
               <strong>{stress} / 100</strong>
             </div>
             <div className="vi-bar">
@@ -339,20 +350,20 @@ function VoiceChart({ results }: { results: Results }) {
                   background: stress >= 65 ? '#ff4d5e' : stress >= 40 ? '#ffd043' : '#10e6a0',
                 }}
               />
-              <div className="vi-marker" style={{ left: '40%' }} title="正常上限 (40)" />
-              <div className="vi-marker warning-mark" style={{ left: '65%' }} title="警戒門檻 (65)" />
+              <div className="vi-marker" style={{ left: '40%' }} title="40" />
+              <div className="vi-marker warning-mark" style={{ left: '65%' }} title="65" />
             </div>
             <div className="vi-scale-note">
-              <span>正常 &lt; 40</span>
-              <span>注意 40-64</span>
-              <span>警戒 ≥ 65</span>
+              <span>{isEn ? 'Nominal < 40' : '正常 < 40'}</span>
+              <span>{isEn ? 'Advisory 40-64' : '注意 40-64'}</span>
+              <span>{isEn ? 'Alert ≥ 65' : '警戒 ≥ 65'}</span>
             </div>
           </div>
 
           {/* Jitter Bar */}
           <div className="voice-indicator-row">
             <div className="vi-label">
-              <span>聲帶基頻抖動 (F0 Jitter %)</span>
+              <span>{isEn ? 'Vocal Fold Micro-tremor (F0 Jitter %)' : '聲帶基頻抖動 (F0 Jitter %)'}</span>
               <strong>{jitter} %</strong>
             </div>
             <div className="vi-bar">
@@ -363,29 +374,29 @@ function VoiceChart({ results }: { results: Results }) {
                   background: jitter >= 3.5 ? '#ff4d5e' : jitter >= 2.0 ? '#ffd043' : '#10e6a0',
                 }}
               />
-              <div className="vi-marker" style={{ left: '50%' }} title="正常上限 2.0%" />
+              <div className="vi-marker" style={{ left: '50%' }} title="2.0%" />
             </div>
             <div className="vi-scale-note">
-              <span>正常 &lt; 2.0%</span>
-              <span>注意 2.0-3.5%</span>
-              <span>警戒 &gt; 3.5%</span>
+              <span>{isEn ? 'Nominal < 2.0%' : '正常 < 2.0%'}</span>
+              <span>{isEn ? 'Advisory 2.0-3.5%' : '注意 2.0-3.5%'}</span>
+              <span>{isEn ? 'Alert > 3.5%' : '警戒 > 3.5%'}</span>
             </div>
           </div>
 
           {/* Pause Ratio Bar */}
           <div className="voice-indicator-row">
             <div className="vi-label">
-              <span>語音思考停頓比 (Pause Ratio %)</span>
+              <span>{isEn ? 'Cognitive Hesitation Pause Ratio (%)' : '語音思考停頓比 (Pause Ratio %)'}</span>
               <strong>{pause} %</strong>
             </div>
             <div className="vi-bar">
               <div className="vi-fill" style={{ width: `${pause}%`, background: '#00b4ff' }} />
-              <div className="vi-marker" style={{ left: '25%' }} title="標準停頓比 25%" />
+              <div className="vi-marker" style={{ left: '25%' }} title="25%" />
             </div>
             <div className="vi-scale-note">
-              <span>正常流暢 &lt; 25%</span>
-              <span>思考遲疑 25-45%</span>
-              <span>認知阻滯 &gt; 45%</span>
+              <span>{isEn ? 'Fluent < 25%' : '正常流暢 < 25%'}</span>
+              <span>{isEn ? 'Hesitant 25-45%' : '思考遲疑 25-45%'}</span>
+              <span>{isEn ? 'Blocked > 45%' : '認知阻滯 > 45%'}</span>
             </div>
           </div>
 
@@ -393,7 +404,7 @@ function VoiceChart({ results }: { results: Results }) {
           {results.voice?.textMatch !== undefined && (
             <div className="voice-indicator-row">
               <div className="vi-label">
-                <span>標準短文對齊率 (Passage Match %)</span>
+                <span>{isEn ? 'Standard Passage Match (%)' : '標準短文對齊率 (Passage Match %)'}</span>
                 <strong style={{ color: results.voice.textMatch < 40 ? '#ff4d5e' : results.voice.textMatch < 65 ? '#ffd043' : '#10e6a0' }}>
                   {results.voice.textMatch} %
                 </strong>
@@ -406,12 +417,12 @@ function VoiceChart({ results }: { results: Results }) {
                     background: results.voice.textMatch < 40 ? '#ff4d5e' : results.voice.textMatch < 65 ? '#ffd043' : '#10e6a0',
                   }}
                 />
-                <div className="vi-marker" style={{ left: '65%' }} title="合規門檻 65%" />
+                <div className="vi-marker" style={{ left: '65%' }} title="65%" />
               </div>
               <div className="vi-scale-note">
-                <span>文本脫靶 &lt; 40%</span>
-                <span>部分偏離 40-64%</span>
-                <span>依規朗讀 ≥ 65%</span>
+                <span>{isEn ? 'Off-script < 40%' : '文本脫靶 < 40%'}</span>
+                <span>{isEn ? 'Partial 40-64%' : '部分偏離 40-64%'}</span>
+                <span>{isEn ? 'Matched ≥ 65%' : '依規朗讀 ≥ 65%'}</span>
               </div>
             </div>
           )}
@@ -419,15 +430,15 @@ function VoiceChart({ results }: { results: Results }) {
 
         {/* FFT Frequency breakdown */}
         <div className="voice-fft-box">
-          <span className="fft-title">語音頻段能量分佈比 (FFT Spectral Shift)</span>
+          <span className="fft-title">{isEn ? 'Vocal Spectral Energy Shift (FFT)' : '語音頻段能量分佈比 (FFT Spectral Shift)'}</span>
           <div className="fft-bars">
-            <div className="fft-col"><div className="fft-fill" style={{ height: '45%' }} /><small>低頻 80Hz</small></div>
-            <div className="fft-col"><div className="fft-fill" style={{ height: '78%' }} /><small>基頻 220Hz</small></div>
-            <div className="fft-col"><div className="fft-fill" style={{ height: '88%' }} /><small>共振 800Hz</small></div>
-            <div className="fft-col"><div className="fft-fill warning" style={{ height: '62%' }} /><small>高頻 2.4kHz</small></div>
-            <div className="fft-col"><div className="fft-fill warning" style={{ height: '48%' }} /><small>張力 4.0kHz</small></div>
+            <div className="fft-col"><div className="fft-fill" style={{ height: '45%' }} /><small>{isEn ? 'Low 80Hz' : '低頻 80Hz'}</small></div>
+            <div className="fft-col"><div className="fft-fill" style={{ height: '78%' }} /><small>{isEn ? 'F0 220Hz' : '基頻 220Hz'}</small></div>
+            <div className="fft-col"><div className="fft-fill" style={{ height: '88%' }} /><small>{isEn ? 'Formant 800Hz' : '共振 800Hz'}</small></div>
+            <div className="fft-col"><div className="fft-fill warning" style={{ height: '62%' }} /><small>{isEn ? 'High 2.4kHz' : '高頻 2.4kHz'}</small></div>
+            <div className="fft-col"><div className="fft-fill warning" style={{ height: '48%' }} /><small>{isEn ? 'Tension 4kHz' : '張力 4.0kHz'}</small></div>
           </div>
-          <p className="fft-note">高頻共振峰抬升 14%，反映交感神經支配引致喉部肌肉緊繃。</p>
+          <p className="fft-note">{isEn ? 'High-frequency formants elevated by 14%, reflecting sympathetic laryngeal muscle tension.' : '高頻共振峰抬升 14%，反映交感神經支配引致喉部肌肉緊繃。'}</p>
         </div>
       </div>
     </div>
@@ -436,6 +447,8 @@ function VoiceChart({ results }: { results: Results }) {
 
 // 05. 微重力骨骼重塑與骨質疏鬆推演圖表
 function BoneChart({ results }: { results: Results }) {
+  const { lang } = useI18n()
+  const isEn = lang === 'en'
   const b = results.bone || computeBoneLoss(65, 92)
   const sol = b.sol
   const onset = b.onsetDay
@@ -451,8 +464,8 @@ function BoneChart({ results }: { results: Results }) {
   return (
     <div className="chart-card">
       <div className="chart-header">
-        <h4>微重力骨骼流失與骨質疏鬆退化推演 (BMD Degradation Model)</h4>
-        <span className="chart-tag">NASA 骨動力學推演</span>
+        <h4>{isEn ? 'Microgravity Bone Loss & Osteoporosis Trajectory (BMD Model)' : '微重力骨骼流失與骨質疏鬆退化推演 (BMD Degradation Model)'}</h4>
+        <span className="chart-tag">{isEn ? 'NASA Bone Kinetics' : 'NASA 骨動力學推演'}</span>
       </div>
 
       <div className="bone-modal-chart-wrap">
@@ -472,9 +485,9 @@ function BoneChart({ results }: { results: Results }) {
             <line x1="0" y1="110" x2="500" y2="110" stroke="rgba(255,77,94,0.35)" strokeDasharray="3 3" />
 
             {/* Labels on SVG */}
-            <text x="8" y="16" fill="rgba(255,255,255,0.5)" fontSize="9">骨質健全 Baseline (T &gt; 0 / 0% 流失)</text>
-            <text x="8" y="61" fill="rgba(245,158,11,0.8)" fontSize="9">骨質減少 Osteopenia (T &lt; -1.0 / -10% BMD)</text>
-            <text x="8" y="106" fill="rgba(255,77,94,0.8)" fontSize="9">骨質疏鬆 Osteoporosis (T &lt; -2.5 / -20% BMD)</text>
+            <text x="8" y="16" fill="rgba(255,255,255,0.5)" fontSize="9">{isEn ? 'Nominal Baseline (T > 0 / 0% Loss)' : '骨質健全 Baseline (T > 0 / 0% 流失)'}</text>
+            <text x="8" y="61" fill="rgba(245,158,11,0.8)" fontSize="9">{isEn ? 'Osteopenia (T < -1.0 / -10% BMD)' : '骨質減少 Osteopenia (T < -1.0 / -10% BMD)'}</text>
+            <text x="8" y="106" fill="rgba(255,77,94,0.8)" fontSize="9">{isEn ? 'Osteoporosis (T < -2.5 / -20% BMD)' : '骨質疏鬆 Osteoporosis (T < -2.5 / -20% BMD)'}</text>
 
             {/* Natural Unprotected Degradation Line (Red Dashed) */}
             <path
@@ -496,27 +509,27 @@ function BoneChart({ results }: { results: Results }) {
             {/* Current Sol Indicator Vertical Line */}
             <line x1="90" y1="10" x2="90" y2="125" stroke="#00b4ff" strokeWidth="1.5" />
             <circle cx="90" cy="23" r="4.5" fill="var(--green)" stroke="#00b4ff" strokeWidth="2" />
-            <text x="98" y="25" fill="#00b4ff" fontSize="10" fontWeight="700">當前 Sol {sol}</text>
+            <text x="98" y="25" fill="#00b4ff" fontSize="10" fontWeight="700">{isEn ? `Current Sol ${sol}` : `當前 Sol ${sol}`}</text>
           </svg>
         </div>
 
         {/* T-Score Clinical Gauge Bar */}
         <div className="range-bar-item" style={{ marginTop: '12px' }}>
           <div className="range-bar-title">
-            <span>臨床推算骨密度 T 值 (T-Score) 狀態分佈</span>
+            <span>{isEn ? 'Estimated Clinical BMD T-Score Distribution' : '臨床推算骨密度 T 值 (T-Score) 狀態分佈'}</span>
             <strong className="chart-val" style={{ color: tScore < -1.0 ? '#ff4d5e' : 'var(--green)' }}>
               T = {tScore}
             </strong>
           </div>
           <div className="range-bar-track">
             <div className="range-segment warning" style={{ width: '25%' }}>
-              <span>骨質疏鬆 &lt; -2.5</span>
+              <span>{isEn ? 'Osteoporosis < -2.5' : '骨質疏鬆 < -2.5'}</span>
             </div>
             <div className="range-segment advisory" style={{ width: '37.5%' }}>
-              <span>骨質減少 -2.5 ~ -1.0</span>
+              <span>{isEn ? 'Osteopenia -2.5 ~ -1.0' : '骨質減少 -2.5 ~ -1.0'}</span>
             </div>
             <div className="range-segment nominal" style={{ width: '37.5%' }}>
-              <span>骨質健全 ≥ -1.0</span>
+              <span>{isEn ? 'Nominal ≥ -1.0' : '骨質健全 ≥ -1.0'}</span>
             </div>
             <div className="range-pointer" style={{ left: `${tPct}%` }}>
               <div className="pointer-pin" />
@@ -528,30 +541,32 @@ function BoneChart({ results }: { results: Results }) {
         {/* 4 Multi-Parameter Cards */}
         <div className="bone-modal-metrics-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', marginTop: '14px' }}>
           <div className="bt-info-item">
-            <span className="bt-k">破骨重塑失衡</span>
+            <span className="bt-k">{isEn ? 'Uncoupling Onset' : '破骨重塑失衡'}</span>
             <span className="bt-v text-cyan">Sol {onset}</span>
-            <small>破骨細胞凋亡受阻</small>
+            <small>{isEn ? 'Osteoclast surge' : '破骨細胞凋亡受阻'}</small>
           </div>
           <div className="bt-info-item">
-            <span className="bt-k">累積 BMD 流失</span>
+            <span className="bt-k">{isEn ? 'Cum. BMD Loss' : '累積 BMD 流失'}</span>
             <span className="bt-v text-green">-{bmdLoss}%</span>
-            <small className="text-muted">(無防護 -{rawLoss}%)</small>
+            <small className="text-muted">{isEn ? `(Unprotected -${rawLoss}%)` : `(無防護 -${rawLoss}%)`}</small>
           </div>
           <div className="bt-info-item">
-            <span className="bt-k">距骨質疏鬆</span>
-            <span className="bt-v text-cyan">&gt; {daysToOsteo} 天</span>
-            <small>ARED 抑制 75% 流失</small>
+            <span className="bt-k">{isEn ? 'Osteoporosis Margin' : '距骨質疏鬆'}</span>
+            <span className="bt-v text-cyan">&gt; {daysToOsteo} {isEn ? 'd' : '天'}</span>
+            <small>{isEn ? 'ARED blocks 75% loss' : 'ARED 抑制 75% 流失'}</small>
           </div>
           <div className="bt-info-item">
-            <span className="bt-k">ARED 執行率</span>
+            <span className="bt-k">{isEn ? 'ARED Adherence' : 'ARED 執行率'}</span>
             <span className="bt-v text-green">{adherence}%</span>
-            <small>處方耐受度達標</small>
+            <small>{isEn ? 'Target load met' : '處方耐受度達標'}</small>
           </div>
         </div>
 
         {/* Clinical Interpretation Note */}
         <p className="dls-desc" style={{ marginTop: '10px' }}>
-          NASA 骨代謝推演：在微重力無負載環境下，破骨細胞自 Sol {onset} 起活性高於成骨細胞。當前 ARED 處方有效將每月流失率由 -1.2% 壓制至 -0.3%，預估任務期間骨結構可維持在安全臨床閾值內。
+          {isEn
+            ? `NASA Bone Kinetics: Under microgravity unloading, osteoclast resorption exceeds osteoblast formation starting Sol ${onset}. Current ARED loading suppresses monthly loss from -1.2% to -0.3%, keeping skeletal integrity within safe clinical limits.`
+            : `NASA 骨代謝推演：在微重力無負載環境下，破骨細胞自 Sol ${onset} 起活性高於成骨細胞。當前 ARED 處方有效將每月流失率由 -1.2% 壓制至 -0.3%，預估任務期間骨結構可維持在安全臨床閾值內。`}
         </p>
       </div>
     </div>
@@ -560,27 +575,29 @@ function BoneChart({ results }: { results: Results }) {
 
 // 06. 皮膚紅疹快篩圖表
 function SkinChart({ results }: { results: Results }) {
+  const { lang } = useI18n()
+  const isEn = lang === 'en'
   const redness = results.skin?.rednessPct ?? 5.6
   const redPct = Math.min(100, (redness / 12) * 100)
 
   return (
     <div className="chart-card">
       <div className="chart-header">
-        <h4>皮膚紅斑病灶面積比與光譜色相偏移直方圖</h4>
-        <span className="chart-tag">組織過敏與潛伏病毒</span>
+        <h4>{isEn ? 'Erythema Lesion Area & Spectral Hue Shift Histogram' : '皮膚紅斑病灶面積比與光譜色相偏移直方圖'}</h4>
+        <span className="chart-tag">{isEn ? 'Dermatitis & Latent Virus' : '組織過敏與潛伏病毒'}</span>
       </div>
 
       <div className="skin-analysis-wrap">
         {/* Redness Area Bar */}
         <div className="skin-area-gauge">
           <div className="skin-gauge-head">
-            <span>紅斑病灶佔比 (Erythema Area %)</span>
+            <span>{isEn ? 'Erythema Lesion Ratio (%)' : '紅斑病灶佔比 (Erythema Area %)'}</span>
             <strong className="skin-val">{redness} %</strong>
           </div>
           <div className="skin-track">
-            <div className="skin-seg nominal" style={{ width: '25%' }}><span>正常 ≤ 3.0%</span></div>
-            <div className="skin-seg advisory" style={{ width: '41.6%' }}><span>注意 3.0-8.0%</span></div>
-            <div className="skin-seg warning" style={{ width: '33.4%' }}><span>警戒 &gt; 8.0%</span></div>
+            <div className="skin-seg nominal" style={{ width: '25%' }}><span>{isEn ? 'Nominal ≤ 3.0%' : '正常 ≤ 3.0%'}</span></div>
+            <div className="skin-seg advisory" style={{ width: '41.6%' }}><span>{isEn ? 'Advisory 3.0-8.0%' : '注意 3.0-8.0%'}</span></div>
+            <div className="skin-seg warning" style={{ width: '33.4%' }}><span>{isEn ? 'Alert > 8.0%' : '警戒 > 8.0%'}</span></div>
             <div className="skin-pin" style={{ left: `${redPct}%` }}>
               <div className="pin-triangle" />
               <span className="pin-text">{redness}%</span>
@@ -590,18 +607,18 @@ function SkinChart({ results }: { results: Results }) {
 
         {/* Color Spectrum Shift */}
         <div className="skin-spectrum-box">
-          <span className="spec-title">RGB 色相差偏移分析 (ΔHue Spectrum)</span>
+          <span className="spec-title">{isEn ? 'RGB Hue Shift Analysis (ΔHue Spectrum)' : 'RGB 色相差偏移分析 (ΔHue Spectrum)'}</span>
           <div className="spec-bars">
             <div className="spec-bar-group">
               <div className="spec-fill baseline" style={{ height: '30%' }} />
-              <small>正常皮膚基線</small>
+              <small>{isEn ? 'Baseline Skin' : '正常皮膚基線'}</small>
             </div>
             <div className="spec-bar-group">
               <div className="spec-fill lesion" style={{ height: '76%' }} />
-              <small>患部微血管擴張</small>
+              <small>{isEn ? 'Lesion Vasodilation' : '患部微血管擴張'}</small>
             </div>
           </div>
-          <p className="spec-desc">微血管充血紅光波長吸收顯著提升，提示接觸性皮炎或帶狀疱疹初期，建議外用軟膏並隔離追蹤。</p>
+          <p className="spec-desc">{isEn ? 'Elevated red-wavelength absorption indicates microvascular hyperemia (contact dermatitis or early herpes zoster); apply topical care and monitor.' : '微血管充血紅光波長吸收顯著提升，提示接觸性皮炎或帶狀疱疹初期，建議外用軟膏並隔離追蹤。'}</p>
         </div>
       </div>
     </div>
@@ -610,7 +627,7 @@ function SkinChart({ results }: { results: Results }) {
 
 // 07. 綜合免疫脆弱度圖表
 function ImmuneChart({ results, env }: { results: Results; env: Env }) {
-  const { t, lang } = useI18n()
+  const { lang } = useI18n()
   const b = computeImmuneBreakdown(env, results)
   const idx = b.total
   const level = evaluateImmuneLevel(env, results)
@@ -664,7 +681,11 @@ function ImmuneChart({ results, env }: { results: Results; env: Env }) {
           <span className="contrib-title">{lang === 'en' ? '4 Risk Factor Contributions (Total Weight 100%)' : '4 大危險因子加權貢獻分解 (總權重 100%)'}</span>
           <div className="contrib-list">
             <div className="contrib-row">
-              <span className="cr-name">{lang === 'en' ? `Cumulative Radiation (${env.cumulative.toFixed(0)} mSv)` : `累積深空輻射負荷 (${env.cumulative.toFixed(0)} mSv)`}</span>
+              <span className="cr-name">
+                {lang === 'en'
+                  ? `Deep-Space Neutron & Cosmic Ray Load (CANS · ${env.cumulative.toFixed(0)} mSv)`
+                  : `深空高能中子與宇宙射線累積負荷 (CANS 遙測 · ${env.cumulative.toFixed(0)} mSv)`}
+              </span>
               <div className="cr-bar"><div className="cr-fill" style={{ width: `${(b.rad / 40) * 100}%` }} /></div>
               <strong className="cr-val">+{b.rad} {lang === 'en' ? 'pts' : '分'}</strong>
             </div>
@@ -689,3 +710,75 @@ function ImmuneChart({ results, env }: { results: Results; env: Env }) {
     </div>
   )
 }
+
+// 08. CANS 中子光譜與終身輻射預算圖表
+function RadiationChart({ env }: { env: Env }) {
+  const { lang } = useI18n()
+  const isEn = lang === 'en'
+  const cum = env.cumulative
+  const pct = Math.min(100, (cum / 600) * 100)
+  const neutronMsv = +(cum * 0.3).toFixed(1)
+  const gcrMsv = +(cum * 0.55).toFixed(1)
+  const speMsv = +(cum * 0.15).toFixed(1)
+
+  return (
+    <div className="chart-card">
+      <div className="chart-header">
+        <h4>
+          {isEn
+            ? 'CSA / NASA CANS 3-Component Energy Spectrum & 600 mSv Career Budget'
+            : 'CSA / NASA CANS 三大粒子能譜分解與 600 mSv 終身配額量表'}
+        </h4>
+        <span className="chart-tag">{isEn ? 'CANS Active Spectrometry' : 'CANS 主動能譜遙測'}</span>
+      </div>
+
+      <div className="gauge-bars-wrap">
+        <div className="range-bar-item">
+          <div className="range-bar-title">
+            <span>{isEn ? 'NASA Career Radiation Limit (600 mSv)' : 'NASA 終身輻射安全配額 (Career Limit 600 mSv)'}</span>
+            <strong className="chart-val">{cum.toFixed(1)} / 600 mSv ({pct.toFixed(1)}%)</strong>
+          </div>
+          <div className="range-bar-track">
+            <div className="range-segment nominal" style={{ width: '25%' }}>
+              <span>{isEn ? 'Nominal ≤ 150 mSv' : '安全 ≤ 150 mSv'}</span>
+            </div>
+            <div className="range-segment advisory" style={{ width: '55%' }}>
+              <span>{isEn ? 'Advisory 150–480 mSv (1-Yr BFO 500)' : '注意 150–480 mSv (年度警戒 200)'}</span>
+            </div>
+            <div className="range-segment warning" style={{ width: '20%' }}>
+              <span>{isEn ? 'Critical > 480 mSv' : '極限 > 480 mSv'}</span>
+            </div>
+            <div className="range-pointer" style={{ left: `${Math.max(4, Math.min(96, pct))}%` }}>
+              <div className="pointer-pin" />
+              <div className="pointer-label">{cum.toFixed(0)} mSv</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="bone-modal-metrics-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', marginTop: '14px' }}>
+        <div className="bt-info-item">
+          <span className="bt-k">{isEn ? 'Secondary Neutrons (30%)' : '次級中子 (CANS 30%)'}</span>
+          <span className="bt-v text-red">{neutronMsv} mSv</span>
+          <small>{isEn ? 'CSA CANS / Radi-N2 Ratio' : 'CSA CANS / Radi-N2 實測佔比'}</small>
+        </div>
+        <div className="bt-info-item">
+          <span className="bt-k">{isEn ? 'Galactic Cosmic Rays (55%)' : '銀河宇宙射線 (GCR 55%)'}</span>
+          <span className="bt-v text-cyan">{gcrMsv} mSv</span>
+          <small>{isEn ? 'ISS EVARM / MOSFET' : 'ISS EVARM / MOSFET 觀測'}</small>
+        </div>
+        <div className="bt-info-item">
+          <span className="bt-k">{isEn ? 'Trapped / Solar Protons (15%)' : '太陽與捕獲帶質子 (15%)'}</span>
+          <span className="bt-v text-amber">{speMsv} mSv</span>
+          <small>{isEn ? 'Charged Proton Flux' : '帶電質子背景通量'}</small>
+        </div>
+        <div className="bt-info-item">
+          <span className="bt-k">{isEn ? 'Remaining Career Margin' : '剩餘終身安全裕度'}</span>
+          <span className="bt-v text-green">{Math.max(0, 600 - cum).toFixed(1)} mSv</span>
+          <small>{isEn ? 'NASA-STD-3001 (600 mSv Cap)' : 'NASA-STD-3001 (600 mSv 上限)'}</small>
+        </div>
+      </div>
+    </div>
+  )
+}
+

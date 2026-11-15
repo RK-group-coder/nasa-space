@@ -2,29 +2,17 @@ import { useState, useEffect } from 'react'
 import {
   ShieldAlert,
   RotateCcw,
-  ClipboardList,
   Stethoscope,
   CheckCircle2,
-  AlertTriangle,
-  Copy,
-  Check,
   ChevronDown,
   ChevronUp,
-  FileText,
-  Activity,
-  Heart,
-  Brain,
-  Eye,
-  Mic,
-  Info,
   Lock,
 } from 'lucide-react'
 import {
   evaluate,
-  immuneIndex,
   type SystemStatus,
 } from '../lib/engine'
-import { formatShortDate, missionDay, dateKey } from '../lib/missionHistory'
+import { dateKey } from '../lib/missionHistory'
 import type { Env, Results } from '../types/health'
 import { useI18n } from '../lib/i18nContext'
 
@@ -108,8 +96,6 @@ export default function AbnormalSopProtocol({
 }: AbnormalSopProtocolProps) {
   const { lang, t } = useI18n()
   const [expanded, setExpanded] = useState(!compact)
-  const [showBriefModal, setShowBriefModal] = useState(false)
-  const [copied, setCopied] = useState(false)
 
   const activeDate = date || new Date()
   const key = dateKey(activeDate)
@@ -119,6 +105,7 @@ export default function AbnormalSopProtocol({
   const [notes, setNotes] = useState('')
   const [savedAt, setSavedAt] = useState<string | null>(null)
   const [isPriorityLocked, setIsPriorityLocked] = useState(false)
+  const [isMedicalRequested, setIsMedicalRequested] = useState(false)
 
   // Load symptom log from localStorage
   useEffect(() => {
@@ -129,12 +116,14 @@ export default function AbnormalSopProtocol({
         setSymptoms(parsed.symptoms || [])
         setNotes(parsed.notes || '')
         setSavedAt(parsed.savedAt || null)
-        setIsPriorityLocked(Boolean(parsed.isPriorityLocked || parsed.doctorNotified))
+        setIsPriorityLocked(Boolean(parsed.isPriorityLocked))
+        setIsMedicalRequested(Boolean(parsed.doctorNotified))
       } else {
         setSymptoms([])
         setNotes('')
         setSavedAt(null)
         setIsPriorityLocked(false)
+        setIsMedicalRequested(false)
       }
     } catch {
       // fallback
@@ -142,7 +131,12 @@ export default function AbnormalSopProtocol({
   }, [storageKey])
 
   // Save symptom log to localStorage
-  const saveLog = (nextSymptoms: string[], nextNotes: string, nextLocked = isPriorityLocked) => {
+  const saveLog = (
+    nextSymptoms: string[],
+    nextNotes: string,
+    nextLocked = isPriorityLocked,
+    nextMedical = isMedicalRequested,
+  ) => {
     const timestamp = new Date().toLocaleTimeString(lang === 'en' ? 'en-US' : 'zh-TW', {
       hour: '2-digit',
       minute: '2-digit',
@@ -153,7 +147,7 @@ export default function AbnormalSopProtocol({
       notes: nextNotes,
       savedAt: timestamp,
       isPriorityLocked: nextLocked,
-      doctorNotified: nextLocked,
+      doctorNotified: nextMedical,
     }
     try {
       localStorage.setItem(storageKey, JSON.stringify(data))
@@ -192,13 +186,17 @@ export default function AbnormalSopProtocol({
     if (!isToday) return
     const next = !isPriorityLocked
     setIsPriorityLocked(next)
-    saveLog(symptoms, notes, next)
+    saveLog(symptoms, notes, next, isMedicalRequested)
+  }
+
+  const toggleMedicalRequest = () => {
+    if (!isToday) return
+    const next = !isMedicalRequested
+    setIsMedicalRequested(next)
+    saveLog(symptoms, notes, isPriorityLocked, next)
   }
 
   const s: SystemStatus = evaluate(env, results)
-  const sol = missionDay(activeDate)
-  const shortDate = formatShortDate(activeDate)
-  const ivi = immuneIndex(env, results)
 
   // Identify abnormal systems
   const abnormalSystems: {
@@ -256,61 +254,7 @@ export default function AbnormalSopProtocol({
     })
   }
 
-  const hasAbnormality = abnormalSystems.length > 0 || s.immune === 'warning' || s.immune === 'advisory'
   const hasWarning = abnormalSystems.some((a) => a.level === 'warning') || s.immune === 'warning'
-
-  // Generate Flight Surgeon Brief Text
-  const generateBriefText = () => {
-    const lines = [
-      `======================================================`,
-      `【AURA-Space 深空遠距醫療會診摘要單 / Flight Surgeon Telemedicine Brief】`,
-      `任務 Sol：Day ${sol} (${shortDate}) · 太空人代號：Astronaut AST-04`,
-      `綜合免疫脆弱度 IVI：${ivi}/100 [${s.immune.toUpperCase()}]`,
-      `艙內環境：CO₂ ${env.co2.toFixed(1)} mmHg · 艙壓 ${env.pressure.toFixed(1)} psi · 累積輻射 ${env.cumulative.toFixed(0)} mSv`,
-      `------------------------------------------------------`,
-      `【晨檢異常遙測指標 (Telemetry Anomalies)】:`,
-    ]
-
-    if (abnormalSystems.length === 0) {
-      lines.push(`- 無核心單項指標異常（系統交叉防禦代償提醒）`)
-    } else {
-      abnormalSystems.forEach((ab) => {
-        lines.push(`- [${ab.level.toUpperCase()}] ${ab.nameZh}: ${ab.detailZh}`)
-      })
-    }
-
-    lines.push(`------------------------------------------------------`)
-    lines.push(`【太空人自覺不適症狀 (Subjective Symptoms Recorded)】:`)
-    if (symptoms.length === 0) {
-      lines.push(`- 暫未勾選具體症狀`)
-    } else {
-      symptoms.forEach((symId) => {
-        const item = SYMPTOM_OPTIONS.find((o) => o.id === symId)
-        if (item) lines.push(`- ${item.zh}`)
-      })
-    }
-
-    if (notes.trim()) {
-      lines.push(`【自述主觀不適備註】: ${notes.trim()}`)
-    }
-
-    lines.push(`------------------------------------------------------`)
-    lines.push(`【系統重點標記狀態】: ${isPriorityLocked ? '🔒 已鎖定為任務重點追蹤個案 (SYSTEM PRIORITY LOCKED)' : '未鎖定'}`)
-    lines.push(`【臨床通報備書與處置決策】:`)
-    lines.push(`1. 本單次異常已遵循 4 步驟 SOP 完成測試條件覆核。`)
-    lines.push(`2. 自覺症狀與持續偏離達深空遠距醫療通報標準。`)
-    lines.push(`3. 請地面飛行航醫 (Flight Surgeon) 評估是否調整活動行程或啟動二線處方。`)
-    lines.push(`======================================================`)
-    return lines.join('\n')
-  }
-
-  const handleCopyBrief = () => {
-    const text = generateBriefText()
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2500)
-    })
-  }
 
   return (
     <section className={`sop-protocol-panel ${hasWarning ? 'is-warning-theme' : 'is-advisory-theme'}`}>
@@ -322,8 +266,12 @@ export default function AbnormalSopProtocol({
           </div>
           <div className="sop-title-col">
             <div className="sop-tagline">
-              <span className="sop-pill-nasa">NASA HRP 臨床監護標準</span>
-              <span className="sop-pill-rule">異常處置 4 階段 SOP 規範</span>
+              <span className="sop-pill-nasa">
+                {lang === 'en' ? 'NASA HRP Clinical Standard' : 'NASA HRP 臨床監護標準'}
+              </span>
+              <span className="sop-pill-rule">
+                {lang === 'en' ? '4-Stage Post-Anomaly SOP' : '異常處置 4 階段 SOP 規範'}
+              </span>
               {isPriorityLocked && (
                 <span className="sop-locked-header-badge">
                   <Lock size={11} />
@@ -506,19 +454,33 @@ export default function AbnormalSopProtocol({
                 <div className="ssc-escalate-copy">
                   <p>
                     {lang === 'en'
-                      ? 'Criteria for Medical Escalation: If abnormal readings persist across retests, occur on 2 consecutive mission days, or are accompanied by subjective discomfort symptoms above — DO NOT ignore. Immediately execute the deep-space medical telecommunications protocol.'
-                      : '啟動醫療通報門檻：若「重測依然異常」、「連續 2 個 Sol 晨檢呈現同項異常」、或「伴隨上述任何自覺不適症狀」，不可單純依賴日常運動補品自主處置，應立即依深空任務通訊程序生成會診摘要通報地面飛行航醫 (Flight Surgeon) 或啟動自主臨床指南評估。'}
+                      ? 'Criteria for Medical Escalation: If abnormal readings persist across retests, occur on 2 consecutive mission days, or are accompanied by subjective discomfort symptoms above — DO NOT ignore. Immediately request a Flight Surgeon medical evaluation.'
+                      : '啟動醫療通報門檻：若「重測依然異常」、「連續 2 個 Sol 晨檢呈現同項異常」、或「伴隨上述任何自覺不適症狀」，不可單純依賴日常運動補品自主處置，應立即依深空任務通訊程序向地面飛行航醫 (Flight Surgeon) 要求醫療評估。'}
                   </p>
                 </div>
 
                 <div className="ssc-escalate-actions">
                   <button
                     type="button"
-                    className="btn-sop-brief"
-                    onClick={() => setShowBriefModal(true)}
+                    className={`btn-sop-brief ${isMedicalRequested ? 'is-requested' : ''}`}
+                    onClick={toggleMedicalRequest}
+                    disabled={!isToday}
+                    title={
+                      isMedicalRequested
+                        ? (lang === 'en' ? 'Medical evaluation requested (Click to cancel)' : '已向地面航醫要求醫療評估（點擊可取消）')
+                        : (lang === 'en' ? 'Click to request medical evaluation' : '點擊要求醫療評估')
+                    }
                   >
-                    <FileText size={15} />
-                    <span>{lang === 'en' ? 'Open Flight Surgeon Consultation Brief' : '生成深空遠距醫療會診摘要單'}</span>
+                    {isMedicalRequested ? <CheckCircle2 size={15} /> : <Stethoscope size={15} />}
+                    <span>
+                      {isMedicalRequested
+                        ? lang === 'en'
+                          ? 'Medical Evaluation Requested (Notified)'
+                          : '已要求醫療評估（已通報航醫）'
+                        : lang === 'en'
+                        ? 'Request Medical Evaluation'
+                        : '要求醫療評估'}
+                    </span>
                   </button>
 
                   <button
@@ -546,125 +508,6 @@ export default function AbnormalSopProtocol({
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* 3. Flight Surgeon Brief Modal */}
-      {showBriefModal && (
-        <div className="sop-brief-modal-backdrop" onClick={() => setShowBriefModal(false)}>
-          <div className="sop-brief-modal" onClick={(e) => e.stopPropagation()}>
-            <header className="sbm-header">
-              <div className="sbm-header-title">
-                <Stethoscope size={20} className="sbm-icon" />
-                <div>
-                  <h3>{lang === 'en' ? 'Flight Surgeon Telemedicine Brief' : '深空遠距醫療會診摘要單'}</h3>
-                  <span>{lang === 'en' ? 'NASA HRP Standard Clinical Telemetry Package' : 'NASA HRP 標準航醫遙測與自覺症狀評估封包'}</span>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="sbm-close-btn"
-                onClick={() => setShowBriefModal(false)}
-              >
-                ✕
-              </button>
-            </header>
-
-            <div className="sbm-body">
-              <div className="sbm-meta-grid">
-                <div className="sbm-meta-item">
-                  <span className="sbm-label">{lang === 'en' ? 'Astronaut' : '太空人'}</span>
-                  <b>AST-04 (Commander)</b>
-                </div>
-                <div className="sbm-meta-item">
-                  <span className="sbm-label">{lang === 'en' ? 'Mission Sol' : '任務天數'}</span>
-                  <b>Sol {sol} ({shortDate})</b>
-                </div>
-                <div className="sbm-meta-item">
-                  <span className="sbm-label">{lang === 'en' ? 'Immune Index (IVI)' : '綜合免疫脆弱度'}</span>
-                  <b className={`ivi-${s.immune}`}>{ivi} / 100 ({s.immune.toUpperCase()})</b>
-                </div>
-                <div className="sbm-meta-item">
-                  <span className="sbm-label">{lang === 'en' ? 'Cabin Environment' : '艙內環境'}</span>
-                  <b>CO₂ {env.co2.toFixed(1)} mmHg · {env.cumulative.toFixed(0)} mSv</b>
-                </div>
-                <div className="sbm-meta-item">
-                  <span className="sbm-label">{lang === 'en' ? 'System Focus Status' : '系統重點標記'}</span>
-                  <b style={{ color: isPriorityLocked ? '#ffd043' : '#94a3b8' }}>
-                    {isPriorityLocked
-                      ? lang === 'en' ? '🔒 Locked Focus' : '🔒 已鎖定重點'
-                      : lang === 'en' ? 'Unlocked' : '未鎖定'}
-                  </b>
-                </div>
-              </div>
-
-              <div className="sbm-section">
-                <h4>{lang === 'en' ? '1. Telemetry Anomalies' : '一、晨檢遙測異常指標'}</h4>
-                {abnormalSystems.length === 0 ? (
-                  <p className="sbm-empty-text">{lang === 'en' ? 'No core biomarker anomalies. (Multi-system cross-vulnerability advisory)' : '無單項核心指標異常。（多系統交叉脆弱度代償注意）'}</p>
-                ) : (
-                  <ul className="sbm-list">
-                    {abnormalSystems.map((ab) => (
-                      <li key={ab.key} className={`sbm-item lv-${ab.level}`}>
-                        <span className="sbm-item-badge">{ab.level.toUpperCase()}</span>
-                        <div>
-                          <strong>{lang === 'en' ? ab.nameEn : ab.nameZh}</strong>
-                          <p>{lang === 'en' ? ab.detailEn : ab.detailZh}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div className="sbm-section">
-                <h4>{lang === 'en' ? '2. Subjective Discomfort Reported' : '二、太空人自覺不適症狀紀錄'}</h4>
-                {symptoms.length === 0 ? (
-                  <p className="sbm-empty-text">{lang === 'en' ? 'No subjective symptoms checked.' : '未勾選主觀不適症狀。'}</p>
-                ) : (
-                  <div className="sbm-symptoms-tags">
-                    {symptoms.map((symId) => {
-                      const item = SYMPTOM_OPTIONS.find((o) => o.id === symId)
-                      return (
-                        <span key={symId} className="sbm-sym-tag">
-                          {item ? (lang === 'en' ? `${item.icon} ${item.en}` : `${item.icon} ${item.zh}`) : symId}
-                        </span>
-                      )
-                    })}
-                  </div>
-                )}
-                {notes.trim() && (
-                  <div className="sbm-notes-block">
-                    <b>{lang === 'en' ? 'Astronaut Self-Report Notes:' : '自述主觀不適備註：'}</b>
-                    <p>{notes.trim()}</p>
-                  </div>
-                )}
-              </div>
-
-              <div className="sbm-section">
-                <h4>{lang === 'en' ? '3. Clinical Telecommunications Packet' : '三、深空延遲通訊純文字封包'}</h4>
-                <pre className="sbm-raw-pre">{generateBriefText()}</pre>
-              </div>
-            </div>
-
-            <footer className="sbm-footer">
-              <button
-                type="button"
-                className={`btn-sbm-copy ${copied ? 'is-copied' : ''}`}
-                onClick={handleCopyBrief}
-              >
-                {copied ? <Check size={16} /> : <Copy size={16} />}
-                <span>{copied ? (lang === 'en' ? 'Copied to Clipboard!' : '已複製會診摘要至剪貼簿！') : (lang === 'en' ? 'Copy Telemedicine Brief' : '複製會診摘要文本')}</span>
-              </button>
-              <button
-                type="button"
-                className="btn-sbm-close"
-                onClick={() => setShowBriefModal(false)}
-              >
-                {lang === 'en' ? 'Close' : '關閉視窗'}
-              </button>
-            </footer>
           </div>
         </div>
       )}

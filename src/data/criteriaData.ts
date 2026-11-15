@@ -198,22 +198,51 @@ export const CRITERIA: Record<string, Criterion> = {
     },
     significance: '依據 NASA 微重力骨骼代謝動力學模型，評估任務累計 Sol 期間破骨細胞凋亡受阻速率，對比無防護自然流失與 ARED 阻力對策成骨防護效果，預測骨質疏鬆臨界時間。',
   },
+  radiation: {
+    id: 'radiation',
+    num: '06',
+    title: 'CSA / NASA CANS 連續自主中子光譜與輻射劑量監測',
+    shortName: 'CANS 輻射監測',
+    organ: '全身靶器官 / 造血幹細胞與晶狀體',
+    metrics: [
+      'NASA-STD-3001 終身有效劑量限值 (600 mSv)',
+      'CANS 次級中子實測分攤 (佔總劑量 30%)',
+      '銀河宇宙射線 GCR (55%) / 太陽與捕獲帶質子 (15%)',
+      '造血器官 BFO 年度限值 (500 mSv) / 晶狀體 (1000 mSv)',
+    ],
+    principle: {
+      headline: 'CSA / NASA CANS 主動中子能譜遙測 · 連續量測 30% 次級中子暴露與 NASA-STD-3001 法定限值',
+      method:
+        '整合加拿大太空總署 (CSA) 與 Bubble Technology Industries 開發之 CANS（Canadian Active Neutron Spectrometer）連續自主能譜儀（延續 ISS 國際太空站 Radi-N、Radi-N2 氣泡探測器與 EVARM、MOSFET 實驗成果），即時分離量測艙內次級中子（30%）、銀河宇宙射線 GCR（55%）與太陽及捕獲帶質子（15%）之當前劑量率（μSv/h）與任務累積劑量（mSv）。',
+      mechanism:
+        '初級宇宙射線撞擊太空船艙體結構時會產生不帶電的「次級中子」，約佔國際太空站與載人艙總輻射量的 30%。中子具有極強穿透力與高生物致傷性，會對造血幹細胞（BFO）與眼球晶狀體造成嚴重生物損傷，因此需要連續自主能譜監測與專門的富氫材料（如水袋與聚乙烯）屏蔽防護措施。',
+      judgmentLogic:
+        '依據 NASA-STD-3001 法定暴露限值（終身 600 mSv）與當前環境劑量率判定：① 當前累積 ≤ 180 mSv（≤ 30% 終身限值）且劑量率 ≤ 25 μSv/h 判定為 NOMINAL；② 累積 180–450 mSv 或劑量率 25–40 μSv/h 判定為 ADVISORY（加強水袋屏蔽區停留與抗氧化補充）；③ 累積 > 450 mSv（> 75% 終身限值）或劑量率 > 40 μSv/h 判定為 WARNING（觸發 CANS 輻射防護聯鎖警報，轉移至中央屏蔽區）。',
+    },
+    standards: {
+      nominal: '累積 ≤ 180 mSv 且 劑量率 ≤ 25 μSv/h（符合常規標準）',
+      advisory: '累積 180–450 mSv 或 劑量率 25–40 μSv/h（暴露偏高注意）',
+      warning: '累積 > 450 mSv 或 劑量率 > 40 μSv/h（法定限值警戒）',
+    },
+    significance:
+      '依據 CSA / NASA 官方太空輻射研究（MOSFET、EVARM、Radi-N2、CANS）與 NASA-STD-3001 法定限值，即時呈現當前任務累積輻射量、30% 次級中子成分分解與各器官法定安全裕度。',
+  },
   immune: {
     id: 'immune',
-    num: '06',
+    num: '07',
     title: '綜合免疫脆弱度指數',
     shortName: '免疫指數',
     organ: '全身免疫系統',
     metrics: [
-      '累積深空輻射暴露 (權重 40%)',
+      '深空高能中子與宇宙射線累積負荷 (CANS 遙測對接 · 權重 40%)',
       'PVT 認知疲勞與睡眠缺失 (權重 20%)',
       'rPPG 心率與 HRV 迷走抗炎失衡 (權重 20%)',
       '語音交感心理負荷 (權重 20%)',
     ],
     principle: {
-      headline: '深空心理神經免疫學 (PNI) 交叉脆弱性矩陣 · 結合李比希最小定律與單項超標聯鎖警戒機制',
+      headline: '深空心理神經免疫學 (PNI) 交叉脆弱性矩陣 · 結合 CANS 中子 RBE 加權與單項超標聯鎖警戒機制',
       method:
-        '每日晨檢整合 4 大致病維度：深空累積輻射負荷（40% 權重）、PVT 認知疲勞（20% 權重）、rPPG 自律神經與迷走抗炎失衡（20% 權重）、語音交感壓力負荷（20% 權重），進行多因子動態加權綜合計分（0–100 分），並監測任一器官系統之極限閾值。',
+        '每日晨檢整合 4 大致病維度：深空高能中子與宇宙射線累積負荷（CANS 遙測對接，加權 30% 次級中子對造血幹細胞與 DNA 雙鏈斷裂之生物相對效應 RBE，佔 40% 權重）、PVT 認知疲勞（20% 權重）、rPPG 自律神經與迷走抗炎失衡（20% 權重）、語音交感壓力負荷（20% 權重），進行多因子動態加權綜合計分（0–100 分）。',
       mechanism:
         '人體免疫並非獨立運作，而是神經-內分泌-免疫網絡（Neuro-Endocrine-Immune Axis）。深空高能銀河射線（GCR）破壞造血幹細胞與淋巴細胞 DNA；急性睡眠剝奪導致 NK 細胞毒性急劇下滑；HRV 迷走抗炎通路中斷引發促發炎細胞因子（IL-6、TNF-α）風暴；高皮質醇壓力促使胸腺萎縮。多因子重疊將使潛伏皰疹病毒（如 EBV、帶狀疱疹）重啟機率暴增。',
       judgmentLogic:
@@ -406,22 +435,51 @@ export const CRITERIA_EN: Record<string, Criterion> = {
     },
     significance: 'NASA bone kinetic model tracking osteoclast/osteoblast decoupling and countermeasure adherence to project clinical osteoporosis margins.',
   },
+  radiation: {
+    id: 'radiation',
+    num: '06',
+    title: 'CSA / NASA CANS Autonomous Neutron Spectrometry & Dosimetry',
+    shortName: 'CANS Dosimetry',
+    organ: 'Systemic Organs / BFO & Ocular Lens',
+    metrics: [
+      'NASA-STD-3001 Career Effective Dose Limit (600 mSv)',
+      'CANS Secondary Neutron Share (30% of Total Dose)',
+      'Galactic Cosmic Rays (55%) / Solar & Trapped Protons (15%)',
+      'BFO Annual Limit (500 mSv) / Ocular Lens Limit (1000 mSv)',
+    ],
+    principle: {
+      headline: 'CSA / NASA CANS Active Neutron Spectrometry · Continuous Measurement of 30% Secondary Neutron Exposure & NASA-STD-3001 Limits',
+      method:
+        'Integrates the Canadian Active Neutron Spectrometer (CANS) developed by CSA and Bubble Technology Industries (building on ISS Radi-N, Radi-N2, EVARM, and MOSFET experiments) to continuously resolve secondary neutrons (30%), Galactic Cosmic Rays (55%), and solar/trapped protons (15%) from live dose rate (μSv/h) and cumulative dose (mSv).',
+      mechanism:
+        'Primary cosmic rays striking spacecraft structures generate uncharged secondary neutrons that account for ~30% of total cabin radiation dose. Neutrons inflict severe biological damage on blood-forming organs (BFO) and ocular lenses, requiring continuous autonomous spectrometry and dedicated hydrogen-rich shielding.',
+      judgmentLogic:
+        'Evaluated against NASA-STD-3001 Career PEL (600 mSv) and live dose rate: ① Cumulative ≤ 180 mSv & rate ≤ 25 μSv/h → NOMINAL; ② Cumulative 180–450 mSv or rate 25–40 μSv/h → ADVISORY; ③ Cumulative > 450 mSv or rate > 40 μSv/h → WARNING (CANS interlocked radiation protection alert).',
+    },
+    standards: {
+      nominal: 'Cumulative ≤ 180 mSv & Rate ≤ 25 μSv/h',
+      advisory: 'Cumulative 180–450 mSv or Rate 25–40 μSv/h',
+      warning: 'Cumulative > 450 mSv or Rate > 40 μSv/h',
+    },
+    significance:
+      'Grounded in official CSA / NASA radiation studies (MOSFET, EVARM, Radi-N2, CANS) and NASA-STD-3001 statutory limits to track live cumulative dose, 30% secondary neutron share, and organ safety margins.',
+  },
   immune: {
     id: 'immune',
-    num: '06',
+    num: '07',
     title: 'Immune Vulnerability Index (IVI)',
     shortName: 'Immune Index',
     organ: 'Systemic Immune Network',
     metrics: [
-      'Cumulative Radiation (40%)',
+      'Deep-Space Neutron & Cosmic Ray Load (CANS Telemetry · 40%)',
       'PVT Cognitive Fatigue (20%)',
       'rPPG Autonomic Imbalance (20%)',
       'Voice Sympathetic Stress (20%)',
     ],
     principle: {
-      headline: 'Psychoneuroimmunology (PNI) Vulnerability Matrix · Incorporating Liebig’s Law of the Minimum & Single-Point Escalation',
+      headline: 'Psychoneuroimmunology (PNI) Vulnerability Matrix · Incorporating CANS Neutron RBE Weighting & Single-Point Escalation',
       method:
-        'Integrates 4 clinical dimensions: Cumulative deep-space radiation (40% weight), PVT cognitive fatigue (20% weight), rPPG autonomic/vagal balance (20% weight), and Voice sympathetic stress (20% weight) into a composite 0–100 index while screening for critical single-organ thresholds.',
+        'Integrates 4 clinical dimensions: Deep-space high-energy neutron & cosmic ray load via CANS telemetry (weighting 30% secondary neutron RBE on hematopoietic stem cells & DNA double-strand breaks, 40% weight), PVT cognitive fatigue (20% weight), rPPG autonomic/vagal balance (20% weight), and Voice sympathetic stress (20% weight).',
       mechanism:
         'Immunity functions as an integrated neuro-endocrine-immune axis. Galactic Cosmic Rays (GCR) inflict DNA double-strand breaks; acute sleep loss suppresses NK cell cytotoxic capacity; loss of vagal anti-inflammatory reflex unleashes systemic cytokine cascades (IL-6, TNF-α); and sustained cortisol shrinks the thymus. Synergistic degradation triggers latent herpesvirus reactivation.',
       judgmentLogic:
@@ -440,4 +498,4 @@ export function getCriteria(lang?: string): Record<string, Criterion> {
   return lang === 'en' ? CRITERIA_EN : CRITERIA
 }
 
-export const CRITERIA_ORDER = ['pvt', 'amsler', 'rppg', 'voice', 'bone', 'immune']
+export const CRITERIA_ORDER = ['pvt', 'amsler', 'rppg', 'voice', 'bone', 'radiation', 'immune']

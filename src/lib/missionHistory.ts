@@ -38,6 +38,15 @@ export function missionDay(d: Date): number {
   return Math.max(1, Math.floor((clean.getTime() - MISSION_START.getTime()) / 86400000) + 1)
 }
 
+/**
+ * Computes realistic cumulative radiation dose (mSv) for a given mission Sol.
+ * Based on real ISS / spacecraft dosimetry (~18-20 uSv/h = ~0.43-0.48 mSv/day).
+ * Strictly monotonic with Sol so today is always higher than yesterday.
+ */
+export function computeCumulativeRadiation(sol: number): number {
+  return +(Math.max(0.5, sol * 0.48)).toFixed(1)
+}
+
 export function hasCoreResults(r: Results | null | undefined): boolean {
   if (!r) return false
   return Boolean(r.pvt || r.amsler || r.rppg || r.voice)
@@ -60,12 +69,12 @@ export function getHistoricalDayData(d: Date): HistoricalDayRecord {
   const month = clean.getMonth()
   const seed = date * 13 + month * 37 + sol * 5
 
-  // Smooth cumulative deep-space radiation progression (~2.72 mSv/day -> ~182 mSv around Sol 67)
+  // Realistic cumulative radiation progression (~0.48 mSv/day -> ~36.5 mSv on Sol 76)
   const baseEnv: Env = {
     co2: +(2.65 + ((seed % 8) * 0.11)).toFixed(1),
     pressure: +(14.67 + ((seed % 6) * 0.012)).toFixed(2),
     doseRate: +(16.2 + ((seed % 9) * 0.45)).toFixed(1),
-    cumulative: +(Math.max(2.5, sol * 2.72)).toFixed(1),
+    cumulative: computeCumulativeRadiation(sol),
     storm: false,
   }
 
@@ -228,8 +237,11 @@ export function getHistoricalDayData(d: Date): HistoricalDayRecord {
       },
       bone,
     },
-    env: { ...baseEnv, co2: 3.8 },
-    defaultExecuted: bucket === 8 ? { pvt: true, rppg: true } : { pvt: true, rppg: false },
+    env: { ...baseEnv, co2: 3.8, doseRate: 34.5 },
+    defaultExecuted:
+      bucket === 8
+        ? { pvt: true, rppg: true, immune: true, 'cans-radiation': true }
+        : { pvt: true, rppg: false, immune: false, 'cans-radiation': false },
   }
 }
 

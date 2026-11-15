@@ -48,6 +48,7 @@ export const DICTIONARY: Record<Lang, Record<string, string>> = {
     'twin.tab.eye': '眼球 (SANS)',
     'twin.tab.voice': '聲帶 (語音壓力)',
     'twin.tab.spine': '骨骼 (骨質疏鬆推演)',
+    'twin.tab.radiation': '輻射 (CANS能譜推演)',
     'twin.tab.untested': '未測',
 
     // Organ Telemetry Details
@@ -100,7 +101,8 @@ export const DICTIONARY: Record<Lang, Record<string, string>> = {
     'immune.untestedBoxDesc': '完成生理測驗後，將自動整合計算多系統免疫脆弱度。',
     'immune.factorsHead': '4 大致病因子加權貢獻分解',
     'immune.factorsTotal': '總分權重 100%',
-    'immune.radFactor': '累積深空輻射負荷 ({val} mSv)',
+    'immune.radFactor': '深空高能中子與宇宙射線累積負荷 (CANS 遙測對接 · {val} mSv)',
+    'immune.radSub': '加權 30% 次級中子輻射對造血幹細胞與 DNA 雙鏈斷裂的生物相對效應 (RBE × 10)',
     'immune.pvtFactor': '認知疲勞與睡眠缺失 (PVT)',
     'immune.rppgFactor': '自律神經與迷走抗炎失衡 (rPPG 心率/HRV)',
     'immune.voiceFactor': '神經交感心理負荷 (Voice)',
@@ -196,6 +198,7 @@ export const DICTIONARY: Record<Lang, Record<string, string>> = {
     'twin.tab.eye': 'Eye (SANS)',
     'twin.tab.voice': 'Voice (Stress Load)',
     'twin.tab.spine': 'Skeleton (Bone Dynamics)',
+    'twin.tab.radiation': 'Radiation (CANS Dosimetry)',
     'twin.tab.untested': 'Pending',
 
     // Organ Telemetry Details
@@ -248,7 +251,8 @@ export const DICTIONARY: Record<Lang, Record<string, string>> = {
     'immune.untestedBoxDesc': 'Multi-system immune vulnerability will be computed upon test completion.',
     'immune.factorsHead': '4 Risk Factor Weight Contributions',
     'immune.factorsTotal': 'Total Weight 100%',
-    'immune.radFactor': 'Cumulative Deep-Space Radiation ({val} mSv)',
+    'immune.radFactor': 'Deep-Space Neutron & Cosmic Ray Load (CANS Telemetry · {val} mSv)',
+    'immune.radSub': 'Weighted 30% secondary neutron RBE (×10) on hematopoietic stem cells & DNA double-strand breaks',
     'immune.pvtFactor': 'Cognitive Fatigue & Sleep Loss (PVT)',
     'immune.rppgFactor': 'Autonomic & Vagal Anti-inflammatory Imbalance (rPPG)',
     'immune.voiceFactor': 'Sympathetic Psychological Stress (Voice)',
@@ -314,7 +318,7 @@ export const DICTIONARY: Record<Lang, Record<string, string>> = {
 }
 
 const DEFAULT_I18N_CONTEXT: I18nContextType = {
-  lang: 'zh',
+  lang: 'en',
   setLang: () => {},
   t: (key: string, fallback?: string) => fallback ?? key,
 }
@@ -329,22 +333,18 @@ export const I18nContext: Context<I18nContextType> =
     createContext<I18nContextType>(DEFAULT_I18N_CONTEXT))
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => {
-    try {
-      const saved = localStorage.getItem('aura_lang')
-      return saved === 'en' ? 'en' : 'zh'
-    } catch {
-      return 'zh'
-    }
-  })
+  const [lang, setLangState] = useState<Lang>('en')
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant'
+    document.title =
+      lang === 'en'
+        ? 'AURA-Space | Deep-Space Autonomous Health Cockpit'
+        : 'AURA-Space | 深空自主健康監控系統'
+  }, [lang])
 
   const setLang = (next: Lang) => {
     setLangState(next)
-    try {
-      localStorage.setItem('aura_lang', next)
-    } catch {
-      // ignore
-    }
   }
 
   const t = (key: string, fallback?: string): string => {
@@ -352,8 +352,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     if (table && table[key] !== undefined) {
       return table[key]
     }
-    const zhFallback = DICTIONARY.zh[key]
-    if (zhFallback !== undefined) return zhFallback
+    const enFallback = DICTIONARY.en[key]
+    if (enFallback !== undefined) return enFallback
     return fallback ?? key
   }
 

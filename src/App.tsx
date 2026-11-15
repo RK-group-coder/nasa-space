@@ -6,13 +6,14 @@ import RppgTest from './components/RppgTest'
 import PvtTest from './components/PvtTest'
 import AmslerTest from './components/AmslerTest'
 import VoiceTest from './components/VoiceTest'
-import DigitalTwin from './components/DigitalTwin'
+import DigitalTwin, { type Key as OrganKey } from './components/DigitalTwin'
 import ActionHub from './components/ActionHub'
 import { CriteriaModal, CriteriaProvider } from './components/CriteriaModal'
 import SplashScreen from './components/SplashScreen'
 import TriageLoader from './components/TriageLoader'
 import MobileDeviceGuard from './components/MobileDeviceGuard'
 import {
+  computeCumulativeRadiation,
   formatShortDate,
   getHistoricalDayData,
   isSameDay,
@@ -23,7 +24,16 @@ import type { Env, Results } from './types/health'
 import { useI18n } from './lib/i18nContext'
 import './App.css'
 
-const BASE_ENV: Env = { co2: 2.9, pressure: 14.7, doseRate: 18, cumulative: 182, storm: false }
+function createInitialEnv(): Env {
+  const todaySol = missionDay(startOfDay(new Date()))
+  return {
+    co2: 2.9,
+    pressure: 14.7,
+    doseRate: 18.0,
+    cumulative: computeCumulativeRadiation(todaySol),
+    storm: false,
+  }
+}
 
 export default function App() {
   const { t, lang } = useI18n()
@@ -32,10 +42,11 @@ export default function App() {
   const [loaderLabel, setLoaderLabel] = useState('準備今日晨檢測驗')
   const [loaderState, setLoaderState] = useState<'off' | 'on' | 'leaving'>('off')
   const [triage, setTriage] = useState(false)
+  const [selectedOrgan, setSelectedOrgan] = useState<OrganKey>('brain')
   const [selectedDate, setSelectedDate] = useState<Date>(() => startOfDay(new Date()))
   const [results, setResults] = useState<Results>({})
   const [executedActions, setExecutedActions] = useState<Record<string, boolean>>({})
-  const [env, setEnv] = useState<Env>(BASE_ENV)
+  const [env, setEnv] = useState<Env>(() => createInitialEnv())
 
   const busyRef = useRef(true)
   busyRef.current = showSplash || loaderState !== 'off'
@@ -54,7 +65,7 @@ export default function App() {
         co2: Math.max(2, Math.min(7, e.co2 + (Math.random() - 0.5) * 0.15)),
         pressure: 14.7 + (Math.random() - 0.5) * 0.06,
         doseRate: e.storm ? 140 + Math.random() * 30 : 18 + (Math.random() - 0.5) * 3,
-        cumulative: e.cumulative + (e.storm ? 0.04 : 0.005),
+        cumulative: +(e.cumulative + (e.storm ? 0.01 : 0.0002)).toFixed(2),
       }))
     }, 2000)
     return () => clearInterval(t)
@@ -123,6 +134,27 @@ export default function App() {
     window.setTimeout(() => setLoaderState('off'), 2050)
   }
 
+  const handleOpenRadiation = () => {
+    setSelectedOrgan('radiation')
+    if (triage) {
+      setTriage(false)
+    }
+    window.setTimeout(() => {
+      document.querySelector('.organ-telemetry-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }, 80)
+  }
+
+  const handleToggleStorm = () => {
+    setEnv((e) => {
+      const nextStorm = !e.storm
+      return {
+        ...e,
+        storm: nextStorm,
+        doseRate: nextStorm ? 156 : 18,
+      }
+    })
+  }
+
   return (
     <CriteriaProvider canViewAnalytics={allDone}>
       <MobileDeviceGuard />
@@ -130,7 +162,7 @@ export default function App() {
       {loaderState !== 'off' && <TriageLoader leaving={loaderState === 'leaving'} label={loaderLabel} />}
       <div className="aura" style={showSplash && !pageReveal ? { visibility: 'hidden' } : undefined}>
         <h1 className="sr-only">{t('app.title')}</h1>
-        <EnvPanel env={activeEnv} results={activeResults} />
+        <EnvPanel env={activeEnv} results={activeResults} onOpenRadiation={handleOpenRadiation} />
         <DateLog
           selectedDate={selectedDate}
           onSelectDate={handleSelectDate}
@@ -150,6 +182,9 @@ export default function App() {
               selectedDate={selectedDate}
               isToday={isToday}
               onStartTriage={startTriageWithLoader}
+              selectedOrgan={selectedOrgan}
+              onSelectOrgan={setSelectedOrgan}
+              onToggleStorm={isToday ? handleToggleStorm : undefined}
             />
           ) : (
             <div className="triage-page">

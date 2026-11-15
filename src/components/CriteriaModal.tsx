@@ -29,6 +29,7 @@ const ORGAN_TO_CRITERIA_ID: Record<string, string> = {
   spine: 'bone',
   bone: 'bone',
   squat: 'bone',
+  radiation: 'radiation',
   skin: 'skin',
   immune: 'immune',
 }
@@ -187,33 +188,57 @@ export function CriteriaModal({
   let currentValuesText = ''
   if (item.id === 'rppg') {
     currentLevel = s.cardio
-    if (results.rppg) currentValuesText = `心率 ${results.rppg.bpm} BPM · HRV ${results.rppg.hrv} ms`
+    if (results.rppg) {
+      currentValuesText = lang === 'en'
+        ? `Heart Rate ${results.rppg.bpm} BPM · HRV ${results.rppg.hrv} ms`
+        : `心率 ${results.rppg.bpm} BPM · HRV ${results.rppg.hrv} ms`
+    }
   } else if (item.id === 'pvt') {
     currentLevel = s.cognition
-    if (results.pvt) currentValuesText = `中位反應 ${results.pvt.median} ms · 失誤 ${results.pvt.lapses} 次 · 搶跑 ${results.pvt.falseStarts} 次`
+    if (results.pvt) {
+      currentValuesText = lang === 'en'
+        ? `Median RT ${results.pvt.median} ms · Lapses ${results.pvt.lapses} · False Starts ${results.pvt.falseStarts}`
+        : `中位反應 ${results.pvt.median} ms · 失誤 ${results.pvt.lapses} 次 · 搶跑 ${results.pvt.falseStarts} 次`
+    }
   } else if (item.id === 'amsler') {
     currentLevel = s.eye
     if (results.amsler) {
       const a = results.amsler
       const rCnt = a.rightMarks ?? 0
       const lCnt = a.leftMarks ?? 0
-      const eccText = a.minEccentricity != null ? `最近距紅點 ${a.minEccentricity}° (${a.zoneSummary})` : (lang === 'en' ? 'Both eyes nominal' : '雙眼視野正常')
+      const eccText = a.minEccentricity != null
+        ? (lang === 'en' ? `Min Eccentricity ${a.minEccentricity}° (${a.zoneSummary})` : `最近距紅點 ${a.minEccentricity}° (${a.zoneSummary})`)
+        : (lang === 'en' ? 'Both eyes nominal' : '雙眼視野正常')
       currentValuesText = lang === 'en' ? `OD ${rCnt} · OS ${lCnt} · ${eccText}` : `右眼 ${rCnt} 格 · 左眼 ${lCnt} 格 · ${eccText}`
     }
   } else if (item.id === 'voice') {
     currentLevel = s.mind
-    if (results.voice) currentValuesText = `壓力指數 ${results.voice.stress} /100 · Jitter ${results.voice.jitter}% · 停頓比 ${Math.round(results.voice.pause * 100)}%`
+    if (results.voice) {
+      currentValuesText = lang === 'en'
+        ? `Stress Index ${results.voice.stress} /100 · Jitter ${results.voice.jitter}% · Pause Ratio ${Math.round(results.voice.pause * 100)}%`
+        : `壓力指數 ${results.voice.stress} /100 · Jitter ${results.voice.jitter}% · 停頓比 ${Math.round(results.voice.pause * 100)}%`
+    }
   } else if (item.id === 'bone' || item.id === 'squat') {
     currentLevel = s.bone
     const b = results.bone || computeBoneLoss(sol, 92)
-    currentValuesText = `當前 Sol ${b.sol} · 推算 T值 ${b.tScore} · 累計流失 -${b.bmdLossPct}% (防護後) · 距骨質疏鬆 >${b.daysToOsteoporosis} 天`
+    currentValuesText = lang === 'en'
+      ? `Current Sol ${b.sol} · Est. T-Score ${b.tScore} · Cum. Loss -${b.bmdLossPct}% (Protected) · Osteoporosis >${b.daysToOsteoporosis} Days`
+      : `當前 Sol ${b.sol} · 推算 T值 ${b.tScore} · 累計流失 -${b.bmdLossPct}% (防護後) · 距骨質疏鬆 >${b.daysToOsteoporosis} 天`
+  } else if (item.id === 'radiation') {
+    currentLevel = s.radiation
+    const neutronMsv = (env.cumulative * 0.3).toFixed(1)
+    currentValuesText = lang === 'en'
+      ? `Cumulative ${env.cumulative.toFixed(1)} / 600 mSv · CANS Neutrons (30%) ${neutronMsv} mSv · Dose Rate ${env.doseRate.toFixed(0)} μSv/h`
+      : `累積劑量 ${env.cumulative.toFixed(1)} / 600 mSv · CANS 次級中子(30%) ${neutronMsv} mSv · 當前劑量率 ${env.doseRate.toFixed(0)} μSv/h`
   } else if (item.id === 'skin') {
     currentLevel = s.skin
-    if (results.skin) currentValuesText = `紅斑面積 ${results.skin.rednessPct}%`
+    if (results.skin) currentValuesText = lang === 'en' ? `Erythema Area ${results.skin.rednessPct}%` : `紅斑面積 ${results.skin.rednessPct}%`
   } else if (item.id === 'immune') {
     currentLevel = s.immune
     if (results.pvt || results.amsler || results.rppg || results.voice) {
-      currentValuesText = `綜合脆弱度 ${currentImmune} /100 · 累積輻射 ${env.cumulative.toFixed(0)} mSv`
+      currentValuesText = lang === 'en'
+        ? `Composite Vulnerability ${currentImmune} /100 · Cumulative Rad ${env.cumulative.toFixed(0)} mSv`
+        : `綜合脆弱度 ${currentImmune} /100 · 累積輻射 ${env.cumulative.toFixed(0)} mSv`
     }
   }
 
@@ -267,7 +292,9 @@ export function CriteriaModal({
               </div>
               <div className="live-banner-content">
                 <span className="live-banner-label">
-                  {isToday ? '今日實測數據' : `${shortDate} 實測數據`}
+                  {lang === 'en'
+                    ? (isToday ? "Today's Live Telemetry" : `${shortDate} Telemetry`)
+                    : (isToday ? '今日實測數據' : `${shortDate} 實測數據`)}
                 </span>
                 <strong className="live-banner-val">{currentValuesText}</strong>
               </div>

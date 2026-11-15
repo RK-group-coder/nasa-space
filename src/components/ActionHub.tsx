@@ -90,7 +90,7 @@ export default function ActionHub({
   readOnly?: boolean
 }) {
   const { t, lang } = useI18n()
-  const actions = buildActions(env, results)
+  const actions = buildActions(env, results, lang)
   const testedCount = (['pvt', 'amsler', 'rppg', 'voice'] as const).filter((k) => Boolean(results[k])).length
   const doneCount = actions.filter((a, i) => Boolean(executed[a.id || `${a.category}-${i}`])).length
   const allExecuted = actions.length > 0 && doneCount === actions.length

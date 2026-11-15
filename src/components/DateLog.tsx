@@ -78,6 +78,7 @@ function summarizeDay(
   todayEnv: Env,
   todayExecuted: Record<string, boolean>,
   histOverrides: Record<string, Record<string, boolean>>,
+  lang: 'zh' | 'en' = 'en',
 ): DaySummary {
   const clean = startOfDay(d)
   if (clean > today || clean < MISSION_START) {
@@ -124,7 +125,9 @@ function summarizeDay(
   }
 
   const lPvt: Level | 'none' = r.pvt ? pvtLevel(r.pvt) : 'none'
-  const lEye: Level | 'none' = r.amsler ? evaluateAmsler(r.amsler) : 'none'
+  const rawEye = r.amsler ? evaluateAmsler(r.amsler) : 'none'
+  const lEye: Level | 'none' =
+    rawEye === 'untested' || rawEye === 'insufficient' ? 'none' : rawEye
   const lRppg: Level | 'none' = r.rppg ? worst(bpmLevel(r.rppg.bpm), hrvLevel(r.rppg.hrv)) : 'none'
   const lVoice: Level | 'none' = r.voice ? voiceLevel(r.voice.stress) : 'none'
   const sysLevels: (Level | 'none')[] = [lPvt, lEye, lRppg, lVoice]
@@ -133,7 +136,7 @@ function summarizeDay(
   const worstLv = testedLevels.length > 0 ? worst(...testedLevels) : null
   const anomCount = testedLevels.filter((x) => x !== 'nominal').length
 
-  const actions = buildActions(dayEnv, r)
+  const actions = buildActions(dayEnv, r, lang)
   const execTotal = actions.length
   const execDone = actions.filter((a) => a.id && executedMap[a.id]).length
 
@@ -218,6 +221,7 @@ export default function DateLog({
     env,
     todayExecuted,
     histExecutedOverrides,
+    lang,
   )
   const log = selSummary.results
 

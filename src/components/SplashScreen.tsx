@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import BrandEmblem from './BrandEmblem'
 import { useI18n } from '../lib/i18nContext'
 import '../splash.css'
@@ -16,10 +16,10 @@ export default function SplashScreen({ onDone, onEnter }: { onDone: () => void; 
 
   useEffect(() => {
     const timers = [
-      window.setTimeout(() => setStage(1), 1000),
-      window.setTimeout(() => setStage(2), 2000),
-      window.setTimeout(() => setStage(3), 3000),
-      window.setTimeout(() => setReady(true), 3300),
+      window.setTimeout(() => setStage(1), 600),
+      window.setTimeout(() => setStage(2), 1200),
+      window.setTimeout(() => setStage(3), 1800),
+      window.setTimeout(() => setReady(true), 2000),
     ]
     return () => timers.forEach(window.clearTimeout)
   }, [])
@@ -43,7 +43,6 @@ export default function SplashScreen({ onDone, onEnter }: { onDone: () => void; 
     >
       <div className="splash-stars" />
       <div className="splash-grid" />
-      <div className="splash-scan" />
       <div className="splash-beam" />
       <div className="splash-door splash-door-l" />
       <div className="splash-door splash-door-r" />
@@ -76,7 +75,7 @@ export default function SplashScreen({ onDone, onEnter }: { onDone: () => void; 
 
         <h1 className="splash-title" aria-label={TITLE}>
           {TITLE.split('').map((ch, i) => (
-            <span key={i} style={{ animationDelay: `${2.0 + i * 0.08}s` }}>
+            <span key={i} style={{ animationDelay: `${1.2 + i * 0.05}s` }}>
               {ch}
             </span>
           ))}
@@ -100,3 +99,5 @@ export default function SplashScreen({ onDone, onEnter }: { onDone: () => void; 
     </div>
   )
 }
+
+

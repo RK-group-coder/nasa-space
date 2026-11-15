@@ -40,16 +40,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 7px;
   width: 100%;
-  height: 48px;
+  min-height: 48px;
+  height: auto;
   margin-top: 12px;
-  padding: 0 16px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  overflow: hidden;
   border: 1.5px solid #00ffa3;
   border-radius: 12px;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.1px;
+  line-height: 1.25;
   white-space: nowrap;
   color: #ffffff;
   background: linear-gradient(135deg, #009e60 0%, #007747 100%);
@@ -59,19 +63,21 @@
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .btn-triage svg {
-  width: 18px !important;
-  height: 18px !important;
-  max-width: 18px !important;
-  max-height: 18px !important;
+  width: 16px !important;
+  height: 16px !important;
+  max-width: 16px !important;
+  max-height: 16px !important;
   flex-shrink: 0 !important;
   color: #ffffff !important;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
 }
 .btn-triage span {
   color: #ffffff !important;
-  white-space: nowrap;
   text-align: center;
   font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .btn-triage:not(:disabled):hover {
   transform: translateY(-2px);
@@ -2928,7 +2934,7 @@
 }
 
 /* Twin */
-.twin-grid { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 16px; }
+.twin-grid { display: grid; grid-template-columns: minmax(285px, 350px) 1fr; gap: 16px; }
 .panel { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
 .panel h3 { font-size: 15px; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; }
@@ -3133,7 +3139,58 @@
 .holo img { width: 100%; height: 100%; display: block; object-fit: cover; user-select: none; filter: drop-shadow(0 0 14px rgba(235,245,255,.35)); }
 .holo-scan { position: absolute; left: 0; right: 0; height: 18%; pointer-events: none; background: linear-gradient(180deg, transparent, rgba(235,245,255,.22), transparent); animation: scan 5s linear infinite; }
 @keyframes scan { from { top: -18%; } to { top: 100%; } }
-.hot { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px; padding: 0; background: transparent; border: 0; color: var(--text); z-index: 2; }
+.hot { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px; padding: 0; background: transparent; border: 0; color: var(--text); z-index: 3; }
+
+/* Whole-Body Skin-Hugging Radiation Contour */
+.holo-rad-perimeter {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  --rad-c: var(--green);
+}
+.holo-rad-perimeter.lv-nominal { --rad-c: var(--green); }
+.holo-rad-perimeter.lv-advisory { --rad-c: var(--amber); }
+.holo-rad-perimeter.lv-warning { --rad-c: var(--red); }
+.holo-rad-perimeter.sel { --rad-c: #ffd043; }
+
+.holo-rad-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.holo-rad-outer-glow {
+  fill: none;
+  stroke: var(--rad-c);
+  stroke-width: 2.8;
+  opacity: 0.25;
+  filter: blur(2.2px);
+  pointer-events: stroke;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+.holo-rad-ring-line {
+  fill: none;
+  stroke: var(--rad-c);
+  stroke-width: 0.9;
+  opacity: 0.72;
+  filter: drop-shadow(0 0 4px var(--rad-c));
+  pointer-events: stroke;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+.holo-rad-perimeter:hover .holo-rad-ring-line,
+.holo-rad-perimeter.sel .holo-rad-ring-line {
+  stroke-width: 1.35;
+  opacity: 1;
+  filter: drop-shadow(0 0 6px var(--rad-c));
+}
+.holo-rad-perimeter:hover .holo-rad-outer-glow,
+.holo-rad-perimeter.sel .holo-rad-outer-glow {
+  stroke-width: 4.2;
+  opacity: 0.52;
+}
 .hot i { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--lv); box-shadow: 0 0 12px var(--lv), 0 0 24px var(--lv); border: 1.5px solid #fff; }
 .hot i::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1.5px solid var(--lv); animation: ping 1.8s ease-out infinite; box-shadow: 0 0 8px var(--lv); }
 @keyframes ping { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
@@ -3167,6 +3224,19 @@
 .hot.sel i::after {
   border-color: #ffd043 !important;
   box-shadow: 0 0 12px #ffd043 !important;
+}
+#hot-eye-l i,
+#hot-eye-r i {
+  width: 7.5px;
+  height: 7.5px;
+}
+#hot-eye-l i::after,
+#hot-eye-r i::after {
+  inset: -4px;
+}
+#hot-eye-l.sel i,
+#hot-eye-r.sel i {
+  transform: scale(1.25);
 }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
@@ -7122,9 +7192,19 @@
   box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35);
   transition: all 0.18s ease;
 }
-.btn-sop-brief:hover {
+.btn-sop-brief:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(225, 29, 72, 0.5);
+}
+.btn-sop-brief.is-requested {
+  background: linear-gradient(135deg, rgba(16, 230, 160, 0.2) 0%, rgba(5, 150, 105, 0.3) 100%);
+  border: 1.5px solid #10e6a0;
+  color: #a7f3d0;
+  box-shadow: 0 0 16px rgba(16, 230, 160, 0.25);
+}
+.btn-sop-brief:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 .btn-sop-notified {
   display: inline-flex;
@@ -7600,4 +7680,352 @@
 
 
 
+
+
+/* ==========================================================================
+   EnvPanel CANS Tag & Tooltip
+   ========================================================================== */
+.env-rad-clickable {
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.15s ease;
+}
+.env-rad-clickable:hover {
+  border-color: rgba(226, 234, 244, 0.35);
+}
+.cum-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.env-cans-tag {
+  font-family: var(--font-hud);
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--cyan);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.env-cans-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 80;
+  width: min(380px, 88vw);
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #0b1018;
+  border: 1px solid rgba(226, 234, 244, 0.22);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ecp-head strong {
+  font-size: 12px;
+  color: #f4f9ff;
+}
+.ecp-body {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   IVI Radiation Sub-Note
+   ========================================================================== */
+.ib-item-rad-clickable {
+  cursor: pointer;
+}
+.ib-rad-cans-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   CANS Radiation Telemetry Console (Current Data Only)
+   ========================================================================== */
+.rad-instrument-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 12px;
+}
+@media (max-width: 980px) {
+  .rad-instrument-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rad-meter-box,
+.rad-spectrum-box,
+.rad-table-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(10, 14, 22, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rad-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.rad-box-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+.rad-box-sub {
+  font-family: var(--font-hud);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+/* Left Instrument: 240-deg Arc Gauge & Live Readouts */
+.rad-gauge-layout {
+  display: grid;
+  grid-template-columns: 165px 1fr;
+  align-items: center;
+  gap: 14px;
+}
+@media (max-width: 580px) {
+  .rad-gauge-layout {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+.rad-arc-wrap {
+  position: relative;
+  width: 165px;
+  height: 142px;
+  display: grid;
+  place-items: center;
+}
+.rad-arc-svg {
+  width: 100%;
+  height: 100%;
+}
+.rad-arc-center {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -42%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.rad-arc-label {
+  font-family: var(--font-hud);
+  font-size: 9px;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+}
+.rad-arc-value {
+  font-family: var(--font-hud);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-top: 2px;
+}
+.rad-arc-unit {
+  font-family: var(--font-hud);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.rad-current-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.rad-stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 11.5px;
+}
+.rad-stat-row span {
+  color: var(--muted);
+}
+.rad-stat-row strong {
+  font-family: var(--font-hud);
+  font-size: 12.5px;
+  color: #f4f9ff;
+}
+
+/* Right Instrument: Stacked Proportion Bar & Component List */
+.rad-stacked-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rad-stacked-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+  gap: 2px;
+}
+.rad-stacked-seg {
+  height: 100%;
+}
+.rad-stacked-scale {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-hud);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.rad-comp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.rad-comp-row {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.rad-comp-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.rad-comp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.rad-comp-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+.rad-comp-vals {
+  margin-left: auto;
+  font-family: var(--font-hud);
+  font-size: 11.5px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.rad-comp-vals b {
+  color: #ffffff;
+}
+.rad-comp-vals small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.rad-comp-source {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* Bottom Section: Clinical Specification Table */
+.rad-table-wrap {
+  overflow-x: auto;
+}
+.rad-clinical-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.rad-clinical-table th {
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+}
+.rad-clinical-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  vertical-align: middle;
+}
+.rad-clinical-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.rad-td-name strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+.rad-td-std span {
+  font-family: var(--font-hud);
+  font-size: 10.5px;
+  color: var(--muted);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+.rad-td-val {
+  font-family: var(--font-hud);
+  white-space: nowrap;
+}
+.rad-td-val b {
+  font-size: 12.5px;
+  color: #ffffff;
+}
+.rad-td-val small {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.rad-inline-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 120px;
+}
+.rad-inline-track {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.rad-inline-fill {
+  height: 100%;
+  border-radius: 3px;
+}
+.rad-inline-progress span {
+  font-family: var(--font-hud);
+  font-size: 11px;
+  font-weight: 600;
+  min-width: 36px;
+  text-align: right;
+}
+.rad-td-note span {
+  font-size: 11px;
+  color: var(--muted);
+}
 
